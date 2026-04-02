@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrot | Local Music Player</title>
+  <meta name="theme-color" content="#07110d">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar panel-surface">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 12C41.1 16.8 40.3 20.9 37.4 24.2C34.3 19.9 34.2 15.5 37 11L40 12Z" fill="#7CD67A"/>
+            <path d="M28 15C31.7 17.7 33.4 21.5 32.8 26C27.9 24.8 24.8 21.9 23.4 17.2L28 15Z" fill="#96E08A"/>
+            <path d="M44 24C41.6 17.3 35.1 15.8 31.2 20.8L22.8 31.6C17.8 38 19.5 47.3 26.4 51.5C33.3 55.8 42.4 53.1 46 45.8L50.4 36.8C52.8 31.9 50.1 26.7 44.8 25L44 24Z" fill="#FF9A4D"/>
+            <path d="M44 24C41.8 18.1 36.2 16.7 32.6 21.1L25.2 30.6C21 35.9 22.4 43.7 28.1 47.1C33.7 50.5 41.1 48.3 44 42.3L47.8 34.5C49.7 30.7 47.7 26.7 43.5 25.4L44 24Z" fill="#F37A28"/>
+            <path d="M44 24L27 47" stroke="#FFD9B8" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+        </span>
+        <div>
+          <p class="eyebrow">Local Music Player</p>
+          <h1>Carrot</h1>
+        </div>
+      </div>
+
+      <nav class="sidebar-section">
+        <p class="section-tag">Library</p>
+        <div id="navMenu" class="nav-menu"></div>
+      </nav>
+
+      <section class="sidebar-section">
+        <div class="sidebar-heading">
+          <p class="section-tag">Playlists</p>
+          <button id="createPlaylistSidebarButton" class="ghost-button" type="button">New</button>
+        </div>
+        <div id="playlistMenu" class="playlist-menu"></div>
+      </section>
+
+      <div id="statsGrid" class="stats-grid sidebar-stats"></div>
+    </aside>
+
+    <main class="content panel-surface">
+      <header class="topbar">
+        <label class="search-shell" for="searchInput">
+          <span class="sr-only">Search your library</span>
+          <input id="searchInput" type="search" placeholder="Search songs, artists, playlists">
+        </label>
+
+        <div class="topbar-actions">
+          <button id="uploadButton" class="pill-button accent-button" type="button">Add Songs</button>
+          <button id="exportButton" class="pill-button" type="button">Backup</button>
+          <button id="importButton" class="pill-button" type="button">Import</button>
+          <button id="createPlaylistButton" class="pill-button" type="button">New Playlist</button>
+          <label class="compact-select topbar-select">
+            <span class="sr-only">Switch theme</span>
+            <select id="themeSelect" aria-label="Switch theme">
+              <option value="carrot">Carrot</option>
+              <option value="moss">Moss</option>
+              <option value="midnight">Midnight</option>
+            </select>
+          </label>
+          <button id="shortcutsButton" class="pill-button" type="button">Shortcuts</button>
+          <button id="installButton" class="pill-button hidden" type="button">Install App</button>
+          <div id="userChip" class="user-chip"></div>
+          <button id="logoutButton" class="pill-button subtle-button" type="button">Log Out</button>
+        </div>
+      </header>
+
+      <section id="hero" class="hero-card"></section>
+
+      <section class="content-section compact-section">
+        <div id="collectionGrid" class="collection-grid"></div>
+      </section>
+
+      <section class="content-section queue-section">
+        <div class="section-heading">
+          <h2>Up Next</h2>
+          <div id="queueMeta" class="track-meta"></div>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </section>
+
+      <section class="content-section tracks-section">
+        <div class="section-heading">
+          <h2 id="trackHeading">Your songs</h2>
+          <div id="trackMeta" class="track-meta"></div>
+        </div>
+        <div class="library-tools">
+          <label class="compact-select">
+            <span class="sr-only">Sort songs</span>
+            <select id="sortSelect" aria-label="Sort songs">
+              <option value="playlist">Playlist order</option>
+              <option value="recent">Recently added</option>
+              <option value="title">Title</option>
+              <option value="artist">Artist</option>
+              <option value="duration">Duration</option>
+            </select>
+          </label>
+
+          <label class="compact-select">
+            <span class="sr-only">Filter songs</span>
+            <select id="filterSelect" aria-label="Filter songs">
+              <option value="all">All songs</option>
+              <option value="liked">Liked only</option>
+              <option value="cover">With cover art</option>
+            </select>
+          </label>
+        </div>
+        <div id="trackList" class="track-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="player-bar">
+    <div id="playerCurrent" class="player-current"></div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button id="shuffleButton" class="player-button" type="button">Shuffle Off</button>
+        <button id="prevButton" class="player-button" type="button">Prev</button>
+        <button id="playPauseButton" class="player-button primary" type="button">Play</button>
+        <button id="nextButton" class="player-button" type="button">Next</button>
+        <button id="repeatButton" class="player-button" type="button">Repeat Off</button>
+      </div>
+
+      <div class="progress-row">
+        <span id="currentTimeLabel">0:00</span>
+        <input id="progressRange" type="range" min="0" max="1000" value="0" aria-label="Track progress">
+        <span id="durationLabel">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-volume">
+      <label for="volumeRange">Volume</label>
+      <input id="volumeRange" type="range" min="0" max="100" value="80" aria-label="Volume">
+    </div>
+  </div>
+
+  <input id="fileInput" type="file" accept="audio/*" multiple hidden>
+  <input id="importInput" type="file" accept="application/json,.json" hidden>
+
+  <div id="statusToast" class="status-toast" aria-live="polite"></div>
+  <div id="dropOverlay" class="drop-overlay hidden">Drop audio files to upload</div>
+
+  <div id="authOverlay" class="modal-overlay">
+    <section class="auth-panel panel-surface">
+      <div class="auth-copy">
+        <p class="section-tag">Welcome</p>
+        <h2>Carrot keeps your music local.</h2>
+        <p>Create an account for this browser and keep songs, likes, and playlists saved separately for each user.</p>
+      </div>
+
+      <div class="auth-shell">
+        <div class="auth-tabs">
+          <button id="loginTabButton" class="auth-tab active" data-auth-mode="login" type="button">Log In</button>
+          <button id="registerTabButton" class="auth-tab" data-auth-mode="register" type="button">Create Account</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label>
+            <span>Username</span>
+            <input id="authUsername" type="text" autocomplete="username" required>
+          </label>
+
+          <label>
+            <span>Password</span>
+            <input id="authPassword" type="password" autocomplete="current-password" required>
+          </label>
+
+          <button id="authSubmitButton" class="auth-submit" type="submit">Log In</button>
+        </form>
+
+        <p id="authHint" class="auth-hint">Use your existing local account to continue.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="createPlaylistModal" class="modal-overlay hidden">
+    <section class="modal-card panel-surface">
+      <div class="modal-header">
+        <div>
+          <p class="section-tag">New Playlist</p>
+          <h2>Create Playlist</h2>
+        </div>
+        <button class="icon-button" data-close-modal="createPlaylistModal" type="button">Close</button>
+      </div>
+
+      <form id="createPlaylistForm" class="modal-form">
+        <label>
+          <span>Playlist name</span>
+          <input id="playlistNameInput" type="text" maxlength="60" placeholder="Chill mix" required>
+        </label>
+        <button class="pill-button accent-button" type="submit">Create</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="playlistPickerModal" class="modal-overlay hidden">
+    <section class="modal-card panel-surface">
+      <div class="modal-header">
+        <div>
+          <p class="section-tag">Playlist</p>
+          <h2 id="playlistPickerTitle">Choose a playlist</h2>
+        </div>
+        <button class="icon-button" data-close-modal="playlistPickerModal" type="button">Close</button>
+      </div>
+
+      <div id="playlistPickerList" class="playlist-picker-list"></div>
+      <p class="modal-footnote">Add or remove the selected track from any playlist.</p>
+    </section>
+  </div>
+
+  <div id="editTrackModal" class="modal-overlay hidden">
+    <section class="modal-card panel-surface">
+      <div class="modal-header">
+        <div>
+          <p class="section-tag">Edit Song</p>
+          <h2>Edit Details</h2>
+        </div>
+        <button class="icon-button" data-close-modal="editTrackModal" type="button">Close</button>
+      </div>
+
+      <form id="editTrackForm" class="modal-form">
+        <label>
+          <span>Title</span>
+          <input id="editTitleInput" type="text" maxlength="120" required>
+        </label>
+
+        <label>
+          <span>Artist</span>
+          <input id="editArtistInput" type="text" maxlength="120" required>
+        </label>
+
+        <label>
+          <span>Album</span>
+          <input id="editAlbumInput" type="text" maxlength="120">
+        </label>
+
+        <div class="cover-editor">
+          <div id="editCoverPreview" class="edit-cover-preview"></div>
+          <div class="cover-editor-controls">
+            <input id="editCoverInput" class="cover-file-input" type="file" accept="image/*">
+            <button id="clearCoverButton" class="pill-button" type="button">Remove Cover</button>
+            <p id="editCoverStatus" class="cover-status">No cover selected.</p>
+            <p class="modal-footnote">Add a square image for cleaner song artwork.</p>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="deleteTrackButton" class="pill-button danger-button" type="button">Delete Song</button>
+          <button class="pill-button accent-button" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="shortcutsModal" class="modal-overlay hidden">
+    <section class="modal-card panel-surface shortcuts-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-tag">Shortcuts</p>
+          <h2>Keyboard Help</h2>
+        </div>
+        <button class="icon-button" data-close-modal="shortcutsModal" type="button">Close</button>
+      </div>
+
+      <div class="shortcut-list">
+        <article class="shortcut-row">
+          <div>
+            <strong>Play or pause</strong>
+            <p>Toggle the current track.</p>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-key">Space</kbd></div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Previous and next</strong>
+            <p>Move through the current queue.</p>
+          </div>
+          <div class="shortcut-keys">
+            <kbd class="shortcut-key">←</kbd>
+            <kbd class="shortcut-key">→</kbd>
+          </div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Like the current song</strong>
+            <p>Save or remove it from liked songs.</p>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-key">L</kbd></div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Shuffle and repeat</strong>
+            <p>Toggle shuffle or cycle repeat modes.</p>
+          </div>
+          <div class="shortcut-keys">
+            <kbd class="shortcut-key">S</kbd>
+            <kbd class="shortcut-key">R</kbd>
+          </div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Focus search</strong>
+            <p>Jump straight to your library search bar.</p>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-key">/</kbd></div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Switch theme</strong>
+            <p>Cycle through the available color themes.</p>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-key">T</kbd></div>
+        </article>
+
+        <article class="shortcut-row">
+          <div>
+            <strong>Open this help</strong>
+            <p>Show or hide the shortcuts panel.</p>
+          </div>
+          <div class="shortcut-keys"><kbd class="shortcut-key">?</kbd></div>
+        </article>
+      </div>
+
+      <p class="modal-footnote">Install support works best on localhost or HTTPS, including Live Server.</p>
+    </section>
+  </div>
+
+  <audio id="audioElement" preload="metadata"></audio>
+  <script defer src="script.js"></script>
+</body>
+</html>

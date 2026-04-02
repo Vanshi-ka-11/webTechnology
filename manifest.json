@@ -1,0 +1,18 @@
+{
+  "name": "Carrot Local Music Player",
+  "short_name": "Carrot",
+  "description": "A local-first music player for personal uploads, playlists, and liked songs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07110d",
+  "theme_color": "#07110d",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
